@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>理学诗学研究文献库 - 以朱子为中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Songti SC", "STSong", serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #2c3e50;
+            line-height: 1.8;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .controls {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-section {
+            margin-bottom: 15px;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+            display: block;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .tag:hover {
+            background: #e0e0e0;
+        }
+
+        .tag.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .add-entry-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+            transition: transform 0.2s;
+        }
+
+        .add-entry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .literature-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .lit-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 5px solid #667eea;
+        }
+
+        .lit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .lit-title {
+            font-size: 1.4em;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .lit-meta {
+            color: #7f8c8d;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+        }
+
+        .lit-meta span {
+            margin-right: 20px;
+        }
+
+        .lit-abstract {
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .lit-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .lit-tag {
+            background: #e8f0fe;
+            color: #1967d2;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 700px;
+            margin: 50px auto;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #2c3e50;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px;
+            color: #95a5a6;
+            font-size: 1.2em;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            margin-right: 8px;
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>诗学作为工夫</h1>
+            <div class="subtitle">以朱子为中心的理学诗学研究文献库</div>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">总文献数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="filteredCount">0</div>
+                <div class="stat-label">当前显示</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="typeCount">4</div>
+                <div class="stat-label">研究类型</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="text" class="search-box" id="searchBox" placeholder="搜索标题、作者、摘要...">
+            
+            <div class="filter-section">
+                <span class="filter-label">研究类型</span>
+                <div class="tags" id="typeTags"></div>
+            </div>
+
+            <div class="filter-section">
+                <span class="filter-label">核心概念</span>
+                <div class="tags" id="conceptTags"></div>
+            </div>
+
+            <div class="filter-section">
+                <span class="filter-label">人物</span>
+                <div class="tags" id="personTags"></div>
+            </div>
+
+            <button class="add-entry-btn" onclick="openModal()">+ 添加文献</button>
+        </div>
+
+        <div class="literature-grid" id="literatureGrid"></div>
+        <div class="no-results" id="noResults" style="display: none;">未找到匹配的文献</div>
+    </div>
+
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <h2>添加新文献</h2>
+            <form id="addForm">
+                <div class="form-group">
+                    <label>标题 *</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group">
+                    <label>作者 *</label>
+                    <input type="text" id="author" required>
+                </div>
+                <div class="form-group">
+                    <label>年份 *</label>
+                    <input type="number" id="year" required min="1900" max="2100">
+                </div>
+                <div class="form-group">
+                    <label>摘要</label>
+                    <textarea id="abstract"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>研究类型</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="type" value="类型一"> 类型一
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="type" value="类型二"> 类型二
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="type" value="类型三"> 类型三
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="type" value="类型四"> 类型四
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>核心概念（用逗号分隔）</label>
+                    <input type="text" id="concepts" placeholder="例如：工夫判断力, 涵养, 诗法">
+                </div>
+                <div class="form-group">
+                    <label>相关人物（用逗号分隔）</label>
+                    <input type="text" id="persons" placeholder="例如：朱熹, 周敦颐, 二程">
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let literature = [];
+        let activeFilters = {
+            type: [],
+            concept: [],
+            person: [],
+            search: ''
+        };
+
+        // 初始化示例数据
+        const sampleData = [
+            {
+                id: 1,
+                title: "朱熹诗学思想中的工夫论维度",
+                author: "陈来",
+                year: 2015,
+                abstract: "本文探讨朱熹诗学思想中涵养工夫与诗法训练的关系。朱熹认为诗学活动可作为涵养未发之性的途径，但同时强调诗法属于第二义。这一双重态度体现了理学家在诗学工夫位置问题上的张力。",
+                types: ["类型三"],
+                concepts: ["涵养", "工夫论", "诗法"],
+                persons: ["朱熹"]
+            },
+            {
+                id: 2,
+                title: "理学家与诗人的互动：严羽《沧浪诗话》的理学渊源",
+                author: "莫砺锋",
+                year: 2018,
+                abstract: "严羽的'妙悟'说与禅宗顿悟有关，但其'读书穷理'的主张显示出理学影响。本文分析严羽如何将理学话语诗学化，形成独特的诗学判断力理论。",
+                types: ["类型四", "类型一"],
+                concepts: ["妙悟", "判断力", "禅宗", "顿悟"],
+                persons: ["严羽", "朱熹"]
+            },
+            {
+                id: 3,
+                title: "从'文以载道'到'作文害道'：理学诗学观念的演变",
+                author: "袁行霈",
+                year: 2012,
+                abstract: "周敦颐的工具化立场、二程的否定化立场、朱熹在二者之间的滑动，构成了理学内部对诗学工夫位置的三种态度。本文梳理这一演变过程及其哲学基础。",
+                types: ["类型二"],
+                concepts: ["文以载道", "作文害道", "工夫位置", "工具化", "否定化"],
+                persons: ["周敦颐", "二程", "朱熹"]
+            },
+            {
+                id: 4,
+                title: "杨万里诗学中的'涵养'概念转化",
+                author: "张高评",
+                year: 2016,
+                abstract: "杨万里将朱熹式的'涵养未发'转化为诗学中的'透脱'，这是理学话语被诗学化的典型案例。本文分析这一转化的机制及其对宋代诗学的影响。",
+                types: ["类型四"],
+                concepts: ["涵养", "透脱", "话语转化"],
+                persons: ["杨万里", "朱熹"]
+            },
+            {
+                id: 5,
+                title: "朱熹对杜诗的评判及其判断力来源",
+                author: "蒋寅",
+                year: 2019,
+                abstract: "朱熹评杜诗'近道'的判断力，究竟来自理学本体论的担保，还是来自诗学传统的熟参？本文通过分析朱熹具体的诗评文本，探讨判断力的双重来源及其交织机制。",
+                types: ["类型一"],
+                concepts: ["判断力", "近道", "诗学传统", "本体论"],
+                persons: ["朱熹", "杜甫"]
+            },
+            {
+                id: 6,
+                title: "陆游'诗外工夫'的理学化解读",
+                author: "钱志熙",
+                year: 2017,
+                abstract: "陆游的'工夫在诗外'在朱熹式读法中被解读为'未发之性'的修养。本文探讨这一理学化解读如何改变了原有诗学概念的内涵。",
+                types: ["类型四"],
+                concepts: ["诗外工夫", "未发之性", "话语转化"],
+                persons: ["陆游", "朱熹"]
+            }
+        ];
+
+        // 初始化
+        window.onload = function() {
+            const saved = localStorage.getItem('literature');
+            literature = saved ? JSON.parse(saved) : sampleData;
+            updateTags();
+            renderLiterature();
+            updateStats();
+        };
+
+        // 保存到本地存储
+        function saveLiterature() {
+            localStorage.setItem('literature', JSON.stringify(literature));
+        }
+
+        // 更新标签
+        function updateTags() {
+            const types = ['类型一', '类型二', '类型三', '类型四'];
+            const concepts = [...new Set(literature.flatMap(l => l.concepts))];
+            const persons = [...new Set(literature.flatMap(l => l.persons))];
+
+            renderTags('typeTags', types, 'type');
+            renderTags('conceptTags', concepts, 'concept');
+            renderTags('personTags', persons, 'person');
+        }
+
+        // 渲染标签
+        function renderTags(containerId, tags, filterType) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = tags.map(tag => 
+                `<span class="tag" onclick="toggleFilter('${filterType}', '${tag}')">${tag}</span>`
+            ).join('');
+        }
+
+        // 切换过滤器
+        function toggleFilter(type, value) {
+            const index = activeFilters[type].indexOf(value);
+            if (index > -1) {
+                activeFilters[type].splice(index, 1);
+            } else {
+                activeFilters[type].push(value);
+            }
+            updateTagStyles();
+            renderLiterature();
+        }
+
+        // 更新标签样式
+        function updateTagStyles() {
+            document.querySelectorAll('.tag').forEach(tag => {
+                tag.classList.remove('active');
+            });
+            
+            ['type', 'concept', 'person'].forEach(filterType => {
+                activeFilters[filterType].forEach(value => {
+                    document.querySelectorAll('.tag').forEach(tag => {
+                        if (tag.textContent === value) {
+                            tag.classList.add('active');
+                        }
+                    });
+                });
+            });
+        }
+
+        // 搜索功能
+        document.getElementById('searchBox').addEventListener('input', function(e) {
+            activeFilters.search = e.target.value.toLowerCase();
+            renderLiterature();
+        });
+
+        // 渲染文献列表
+        function renderLiterature() {
+            const filtered = literature.filter(item => {
+                // 类型过滤
+                if (activeFilters.type.length > 0) {
+                    if (!item.types.some(t => activeFilters.type.includes(t))) {
+                        return false;
+                    }
+                }
+                
+                // 概念过滤
+                if (activeFilters.concept.length > 0) {
+                    if (!item.concepts.some(c => activeFilters.concept.includes(c))) {
+                        return false;
+                    }
+                }
+                
+                // 人物过滤
+                if (activeFilters.person.length > 0) {
+                    if (!item.persons.some(p => activeFilters.person.includes(p))) {
+                        return false;
+                    }
+                }
+                
+                // 搜索过滤
+                if (activeFilters.search) {
+                    const searchText = `${item.title} ${item.author} ${item.abstract}`.toLowerCase();
+                    if (!searchText.includes(activeFilters.search)) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            });
+
+            const grid = document.getElementById('literatureGrid');
+            const noResults = document.getElementById('noResults');
+
+            if (filtered.length === 0) {
+                grid.style.display = 'none';
+                noResults.style.display = 'block';
+            } else {
+                grid.style.display = 'grid';
+                noResults.style.display = 'none';
+                
+                grid.innerHTML = filtered.map(item => `
+                    <div class="lit-card">
+                        <div class="lit-title">${item.title}</div>
+                        <div class="lit-meta">
+                            <span>📚 ${item.author}</span>
+                            <span>📅 ${item.year}</span>
+                        </div>
+                        <div class="lit-abstract">${item.abstract}</div>
+                        <div class="lit-tags">
+                            ${item.types.map(t => `<span class="lit-tag">${t}</span>`).join('')}
+                            ${item.concepts.map(c => `<span class="lit-tag">${c}</span>`).join('')}
+                            ${item.persons.map(p => `<span class="lit-tag">👤 ${p}</span>`).join('')}
+                        </div>
+                        <button class="delete-btn" onclick="deleteLiterature(${item.id})">删除</button>
+                    </div>
+                `).join('');
+            }
+
+            updateStats(filtered.length);
+        }
+
+        // 更新统计
+        function updateStats(filteredCount) {
+            document.getElementById('totalCount').textContent = literature.length;
+            document.getElementById('filteredCount').textContent = filteredCount !== undefined ? filteredCount : literature.length;
+        }
+
+        // 打开模态框
+        function openModal() {
+            document.getElementById('addModal').style.display = 'block';
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('addModal').style.display = 'none';
+            document.getElementById('addForm').reset();
+        }
+
+        // 提交表单
+        document.getElementById('addForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const selectedTypes = Array.from(document.querySelectorAll('input[name="type"]:checked'))
+                .map(cb => cb.value);
+            
+            const newItem = {
+                id: Date.now(),
+                title: document.getElementById('title').value,
+                author: document.getElementById('author').value,
+                year: parseInt(document.getElementById('year').value),
+                abstract: document.getElementById('abstract').value,
+                types: selectedTypes,
+                concepts: document.getElementById('concepts').value.split(',').map(s => s.trim()).filter(s => s),
+                persons: document.getElementById('persons').value.split(',').map(s => s.trim()).filter(s => s)
+            };
+            
+            literature.unshift(newItem);
+            saveLiterature();
+            updateTags();
+            renderLiterature();
+            closeModal();
+        });
+
+        // 删除文献
+        function deleteLiterature(id) {
+            if (confirm('确定要删除这条文献吗？')) {
+                literature = literature.filter(item => item.id !== id);
+                saveLiterature();
+                updateTags();
+                renderLiterature();
+            }
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('addModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>
